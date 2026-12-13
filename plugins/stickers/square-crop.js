@@ -1,57 +1,68 @@
-import { exec } from "child_process";
+import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
 import os from "os";
 import { promisify } from "util";
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
-async function detectBlackBars(inputPath, isVideo) {
+async function getFfmpegBin() {
   try {
-    const cmd = isVideo
-      ? `ffmpeg -i "${inputPath}" -vf "cropdetect=24:16:0" -frames:v 30 -f null - 2>&1`
-      : `ffmpeg -i "${inputPath}" -vf "cropdetect=24:16:0" -frames:v 1 -f null - 2>&1`;
-
-    const { stdout, stderr } = await execAsync(cmd);
-    const output = `${stdout}\n${stderr}`;
-    const matches = [...output.matchAll(/crop=(\d+:\d+:\d+:\d+)/g)];
-    return matches.length ? matches[matches.length - 1][1] : null;
-  } catch {
-    return null;
-  }
+    const mod = await import("ffmpeg-static");
+    if (mod?.default) return mod.default;
+  } catch {}
+  return "ffmpeg";
 }
 
 async function processSquareMedia(buffer, isVideo) {
   const tmpDir = os.tmpdir();
   const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  const extIn = isVideo ? "mp4" : "jpg";
-  const extOut = isVideo ? "mp4" : "jpg";
-  const inputPath = path.join(tmpDir, `shadow_in_${id}.${extIn}`);
-  const outputPath = path.join(tmpDir, `shadow_out_${id}.${extOut}`);
+  const ext = isVideo ? "mp4" : "jpg";
+  const inputPath = path.join(tmpDir, `sq_in_${id}.${ext}`);
+  const outputPath = path.join(tmpDir, `sq_out_${id}.${ext}`);
+  const ffmpegBin = await getFfmpegBin();
 
   await fs.promises.writeFile(inputPath, buffer);
 
   try {
-    const cropSpec = await detectBlackBars(inputPath, isVideo);
+    // قص الحواف السوداء إن وجدت ثم تربيع متناسق بدون مطّ
+    const vf = isVideo
+      ? "crop=iw:ih-2*(ih/10):0:(ih/10),crop='min(iw,ih)':'min(iw,ih)',scale=720:720:flags=lanczos,setsar=1"
+      : "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080:flags=lanczos,setsar=1";
 
-    // 1) قص الحواف السوداء إن وُجدت
-    // 2) تحويل إلى مربع متناسق عبر القص المركزي ثم ضبط الأبعاد
-    const filters = [];
-    if (cropSpec) {
-      filters.push(`crop=${cropSpec}`);
-    }
-    filters.push(
-      `crop='min(iw,ih)':'min(iw,ih)'`,
-      isVideo ? `scale=720:720:flags=lanczos,setsar=1` : `scale=1080:1080:flags=lanczos,setsar=1`
-    );
+    const args = isVideo
+      ? [
+          "-y",
+          "-i",
+          inputPath,
+          "-vf",
+          "crop='min(iw,ih)':'min(iw,ih)',scale=720:720:flags=lanczos,setsar=1",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "ultrafast",
+          "-crf",
+          "25",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "128k",
+          "-movflags",
+          "+faststart",
+          outputPath,
+        ]
+      : [
+          "-y",
+          "-i",
+          inputPath,
+          "-vf",
+          vf,
+          "-q:v",
+          "3",
+          outputPath,
+        ];
 
-    const vf = filters.join(",");
-
-    const ffmpegCmd = isVideo
-      ? `ffmpeg -y -i "${inputPath}" -vf "${vf}" -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -movflags +faststart "${outputPath}"`
-      : `ffmpeg -y -i "${inputPath}" -vf "${vf}" -q:v 2 "${outputPath}"`;
-
-    await execAsync(ffmpegCmd);
+    await execFileAsync(ffmpegBin, args, { timeout: 60000 });
     return await fs.promises.readFile(outputPath);
   } finally {
     await fs.promises.unlink(inputPath).catch(() => {});
@@ -60,10 +71,10 @@ async function processSquareMedia(buffer, isVideo) {
 }
 
 const handler = async (m, { conn, text, command }) => {
-  const q = m.quoted || m;
-  const mime = q.mimetype || q.msg?.mimetype || "";
+  const q = m.quoted ? m.quoted : m;
+  const mime = (q.msg || q).mimetype || q.mimetype || "";
 
-  if (!/image|video/.test(mime))
+  if (!/image|video/.test(mime)) {
     return m.reply(
       `*⪩ لازم ترد على صورة أو فيديو: ↯ •*\n` +
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n\n` +
@@ -73,10 +84,11 @@ const handler = async (m, { conn, text, command }) => {
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n` +
       `> ⦂ 𝐬𝐡𝐚𝐝𝐨𝐰 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
     );
+  }
 
   try {
     const buffer = await q.download();
-    if (!buffer)
+    if (!buffer) {
       return m.reply(
         `*⪩ فشل تحميل الملف: ↯ •*\n` +
         `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n\n` +
@@ -84,6 +96,7 @@ const handler = async (m, { conn, text, command }) => {
         `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n` +
         `> ⦂ 𝐬𝐡𝐚𝐝𝐨𝐰 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
       );
+    }
 
     const isVideo = /video/.test(mime);
     const squaredBuffer = await processSquareMedia(buffer, isVideo);
@@ -91,19 +104,13 @@ const handler = async (m, { conn, text, command }) => {
     if (isVideo) {
       await conn.sendMessage(
         m.chat,
-        {
-          video: squaredBuffer,
-          caption: text || "",
-        },
+        { video: squaredBuffer, caption: text || "" },
         { quoted: m }
       );
     } else {
       await conn.sendMessage(
         m.chat,
-        {
-          image: squaredBuffer,
-          caption: text || "",
-        },
+        { image: squaredBuffer, caption: text || "" },
         { quoted: m }
       );
     }
@@ -112,13 +119,14 @@ const handler = async (m, { conn, text, command }) => {
     return m.reply(
       `*⪩ فشل تحويل الملف إلى مربع: ↯ •*\n` +
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n\n` +
-      `⦑ ➊ ⦒ ⦂ ${e.message}\n\n` +
+      `⦑ ➊ ⦒ ⦂ ${e?.message || e}\n\n` +
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n` +
       `> ⦂ 𝐬𝐡𝐚𝐝𝐨𝐰 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
     );
   }
 };
 
+handler.help = ["مربع"];
 handler.usage = ["مربع"];
 handler.command = ["مربع"];
 handler.category = "tools";
