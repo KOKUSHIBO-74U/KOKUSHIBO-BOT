@@ -43,7 +43,9 @@ const handler = async (m, { conn, text, command }) => {
         audio: buffer,
         pack: pack || "VA",
         author: author || "@VA4_",
-        full: false,
+        full: true,
+        square: true,
+        aspectRatio: "1:1",
       },
       { quoted: m }
     );
