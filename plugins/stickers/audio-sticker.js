@@ -9,9 +9,9 @@ const handler = async (m, { conn, text, command }) => {
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n\n` +
       `⦑ ➊ ⦒ ⦂ .${command} ↜ ⟦ رد على صورة أو فيديو ⟧\n` +
       `⦑ ➋ ⦒ ⦂ .${command} اسم | مؤلف ↜ ⟦ لتحديد الاسم والمؤلف ⟧\n` +
-      `⦑ ➌ ⦒ ⦂ مثال ↜ ⟦ .${command} reze | VII7 ⟧\n\n` +
+      `⦑ ➌ ⦒ ⦂ مثال ↜ ⟦ .${command} شادو | VII7 ⟧\n\n` +
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n` +
-      `> ⦂ 𝐫𝐞𝐳𝐞 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
+      `> ⦂ 𝐬𝐡𝐚𝐝𝐨𝐰 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
     );
 
   if (/video/.test(mime) && (q.msg?.seconds || q.seconds || 0) > 10)
@@ -20,7 +20,7 @@ const handler = async (m, { conn, text, command }) => {
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n\n` +
       `⦑ ➊ ⦒ ⦂ الفيديو لازم يكون ↜ ⟦ 10 ثواني أو أقل ⟧\n\n` +
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n` +
-      `> ⦂ 𝐫𝐞𝐳𝐞 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
+      `> ⦂ 𝐬𝐡𝐚𝐝𝐨𝐰 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
     );
 
   try {
@@ -31,7 +31,7 @@ const handler = async (m, { conn, text, command }) => {
         `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n\n` +
         `⦑ ➊ ⦒ ⦂ حاول تاني\n\n` +
         `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n` +
-        `> ⦂ 𝐫𝐞𝐳𝐞 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
+        `> ⦂ 𝐬𝐡𝐚𝐝𝐨𝐰 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
       );
 
     const [pack, author] = (text || "").split("|").map(v => v.trim());
@@ -41,7 +41,7 @@ const handler = async (m, { conn, text, command }) => {
       {
         file: buffer,
         audio: buffer,
-        pack: pack || "VA",
+        pack: pack || "شادو",
         author: author || "@VA4_",
         full: true,
         square: true,
@@ -56,7 +56,7 @@ const handler = async (m, { conn, text, command }) => {
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n\n` +
       `⦑ ➊ ⦒ ⦂ ${e.message}\n\n` +
       `── ⋅ ⋅ ── 🪻 ── ⋅ ⋅ ── \n` +
-      `> ⦂ 𝐫𝐞𝐳𝐞 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
+      `> ⦂ 𝐬𝐡𝐚𝐝𝐨𝐰 ↚ 𝐛𝐲 : 𝐕𝐈𝐈𝟕 ╷`
     );
   }
 };
