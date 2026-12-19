@@ -1,5 +1,5 @@
 
-const MENU_IMG = "https://raw.githubusercontent.com/KOKUSHIBO-74U/KOKUSHIBO-BOT/main/menu.jpg";
+const MENU_IMG = "https://raw.githubusercontent.com/KOKUSHIBO-74U/KOKUSHIBO-BOT/main/menu2.jpg";
 
 const handler = async (m, { conn, args, command, cli }) => {
   const senderNum = m.sender.split("@")[0].split(":")[0];

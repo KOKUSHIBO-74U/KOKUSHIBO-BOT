@@ -44,7 +44,7 @@ export default {
 
           await conn.linkPreview(id, {
             text,
-            url: "https://raw.githubusercontent.com/KOKUSHIBO-74U/KOKUSHIBO-BOT/main/menu.jpg",
+            url: "https://raw.githubusercontent.com/KOKUSHIBO-74U/KOKUSHIBO-BOT/main/menu2.jpg",
             height: 438,
             width: 734,
             title: "𝐑 𝐄 𝐙 𝐄 — 𝐕𝐈𝐈7 🪻 | 𝐖𝐞𝐥𝐜𝐨𝐦𝐞",
@@ -65,7 +65,7 @@ export default {
 
           await conn.linkPreview(id, {
             text,
-            url: "https://raw.githubusercontent.com/KOKUSHIBO-74U/KOKUSHIBO-BOT/main/menu.jpg",
+            url: "https://raw.githubusercontent.com/KOKUSHIBO-74U/KOKUSHIBO-BOT/main/menu2.jpg",
             height: 438,
             width: 734,
             title: "𝐑 𝐄 𝐙 𝐄 — 𝐕𝐈𝐈7 🪻 | 𝐆𝐨𝐨𝐝𝐛𝐲𝐞",
