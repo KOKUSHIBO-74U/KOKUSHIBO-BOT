@@ -22,3 +22,8 @@ Thumbs.db
 *.tmp
 .cache/
 coverage/
+# WhatsApp
+*.backup
+/session/
+/sub/
+/tmp/
